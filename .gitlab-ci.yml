@@ -12,7 +12,7 @@ variables:
   GRADIO_NAME: gradio-service
   STREAMLIT_NAME: streamlit-service
   FASTAPI_NAME: fastapi-service
-  API_FOLDER: api_practice
+  API_FOLDER: fastapi
   STREAMLIT_FOLDER: streamlit
   GRADIO_FOLDER: gradio
 
