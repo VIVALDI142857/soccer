@@ -1,0 +1,50 @@
+image: google/cloud-sdk:alpine
+
+services:
+  - docker:dind
+
+variables:
+  DOCKER_DRIVER: overlay2
+  REGISTRY_IMAGE: us-central1-docker.pkg.dev
+  PROJECT_FOLDER: inst-identitiy-prediction
+  CLUSTER_NAME: api-ui-cluster
+  ZONE: us-central1
+  GRADIO_NAME: gradio-service
+  STREAMLIT_NAME: streamlit-service
+  FASTAPI_NAME: fastapi-service
+  API_FOLDER: api_practice
+  STREAMLIT_FOLDER: streamlit
+  GRADIO_FOLDER: gradio
+
+  VERSION_GRADIO: 0.11
+  VERSION_STREAMLIT: 0.11
+  VERSION_FASTAPI: 0.11
+
+stages:
+  - build_deploy
+  # - build
+  # - deploy
+
+# build_seploy
+
+build_deploy:
+  stage: build_deploy
+  script:
+  # Copy a temporary file containing GCP credentials, which we added to variables in GitLab and which were moved to a temporary file
+  - echo "$GCP_KEY" > /tmp/ci-cd-756.json
+  - echo "$ENV"
+  - printf "%b\n" "$ENV" > ./api_practice/.env_secret_file
+  - echo "$GCP_CLOUD_STORAGE_KEY" > ./api_practice/mlflow-access.json 
+  # Authenticate in Google using this service account
+  - gcloud auth activate-service-account --key-file=/tmp/ci-cd-756.json
+
+  # Sets the project in GCP, also a variable set in GitLab
+  - gcloud config set project $PROJECT_ID
+
+  # Sends the build to Cloud Build, with the config file as cloudbuild.yaml
+  - gcloud builds submit --config=cloudbuild.yaml --substitutions=_REGISTRY_IMAGE=$REGISTRY_IMAGE,_PROJECT_FOLDER=$PROJECT_FOLDER,_PROJECT_ID=$PROJECT_ID,_CLUSTER_NAME=$CLUSTER_NAME,_ZONE=$ZONE,_FASTAPI_NAME=$FASTAPI_NAME,_STREAMLIT_NAME=$STREAMLIT_NAME,_GRADIO_NAME=$GRADIO_NAME,_VERSION_FASTAPI=$VERSION_FASTAPI,_VERSION_GRADIO=$VERSION_GRADIO,_VERSION_STREAMLIT=$VERSION_STREAMLIT,_API_FOLDER=$API_FOLDER,_STREAMLIT_FOLDER=$STREAMLIT_FOLDER,_GRADIO_FOLDER=$GRADIO_FOLDER .
+  only:
+    - main
+
+CREATE DATABASE soccer
+ENGINE = PostgreSQL('34.121.196.85:5432', 'soccer', 'postgres', '357821', `matches`, 1);

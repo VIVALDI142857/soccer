@@ -1,0 +1,20 @@
+gitlabUrl: https://gitlab.com
+runnerRegistrationToken: "glrt-stErm-_WpFJJuekNf3XN5286MQpwOjE1cmRicwp0OjMKdTpnZ2R0ehg.01.1j0bl169c"
+
+runners:
+  config: |
+    [[runners]]
+      name = "k8s-runner"
+      executor = "kubernetes"
+      [runners.kubernetes]
+        namespace = "gitlab-runner"
+        image = "ubuntu:22.04"
+        privileged = true
+  tags: "k8s,ci"
+  executor: kubernetes
+  kubernetes:
+    image: "ubuntu:22.04"
+    privileged: true
+
+rbac:
+  create: true

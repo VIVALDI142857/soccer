@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: __PROJECT_NAME__-gradio
+  labels:
+    app: gradio
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: gradio
+  template:
+    metadata:
+      labels:
+        app: gradio
+    spec:
+      containers:
+      - name: gradio
+        image: __GRADIO_IMAGE__
+        ports:
+        - containerPort: 7860
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
