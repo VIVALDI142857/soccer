@@ -7,8 +7,8 @@ variables:
   DOCKER_DRIVER: overlay2
   REGISTRY_IMAGE: us-central1-docker.pkg.dev
   PROJECT_FOLDER: inst-identitiy-prediction
-  CLUSTER_NAME: api-ui-cluster
-  ZONE: us-central1
+  CLUSTER_NAME: cluster-1
+  ZONE: us-central1-с
   GRADIO_NAME: gradio-service
   STREAMLIT_NAME: streamlit-service
   FASTAPI_NAME: fastapi-service
@@ -28,6 +28,8 @@ stages:
 # build_seploy
 
 build_deploy:
+  tags:
+    - docker
   stage: build_deploy
   script:
     # Копируем временный файл с GCP credentials, который мы добавили в переменные GitLab и который был перемещён во временный файл
