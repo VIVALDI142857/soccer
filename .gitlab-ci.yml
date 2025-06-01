@@ -28,8 +28,8 @@ stages:
 # build_seploy
 
 build_deploy:
-  tags:
-    - docker-runner
+  # tags:
+  #   - docker-runner
   stage: build_deploy
   script:
     # Копируем временный файл с GCP credentials, который мы добавили в переменные GitLab и который был перемещён во временный файл
