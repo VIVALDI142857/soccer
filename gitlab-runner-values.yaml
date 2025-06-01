@@ -14,7 +14,7 @@ runners:
   executor: kubernetes
   kubernetes:
     image: "ubuntu:22.04"
-    privileged: true
+    privileged: false
 
 rbac:
   create: true
