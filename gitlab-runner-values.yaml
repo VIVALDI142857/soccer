@@ -9,7 +9,7 @@ runners:
       [runners.kubernetes]
         namespace = "gitlab-runner"
         image = "ubuntu:22.04"
-        privileged = true
+        privileged = false
   tags: "k8s,ci"
   executor: kubernetes
   kubernetes:
