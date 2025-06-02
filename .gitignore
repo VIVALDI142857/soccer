@@ -2,3 +2,5 @@ postgre
 file.ipynb
 .env
 config
+.gitignore
+.gitlab-ci.yml
