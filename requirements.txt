@@ -27,3 +27,4 @@ gcsfs
 sqlalchemy
 clickhouse-connect
 dotenv
+xml
