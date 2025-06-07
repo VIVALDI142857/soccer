@@ -1,27 +1,3 @@
-
-
-
--- SELECT team_api_id, home_team_api_id, away_team_api_id, winner, match_date, stats_update_date, timediff, ranked
--- FROM
--- (
---     SELECT *, DENSE_RANK() OVER (PARTITION BY team_api_id ORDER BY timediff ASC) AS ranked
---     FROM
---     (
---         SELECT *, ABS(stats_update_date - match_date) AS timediff
---         FROM (
---             SELECT *, TO_DATE(stats_check_date, 'YYYY-MM-DD') AS stats_update_date
---             FROM team_attributes ta
---                 JOIN 
---                     (SELECT *, TO_DATE(date, 'YYYY-MM-DD') AS match_date FROM matches) m
---                     ON m.home_team_api_id = ta.team_api_id) k) AS d) AS a
--- WHERE ranked = 1
-
--- SELECT team_attributes_id, team_api_id, stats_check_date, buildUpPlaySpeed, buildUpPlaySpeedClass, buildUpPlayDribbling, buildUpPlayDribblingClass, buildUpPlayPassing, buildUpPlayPassingClass, buildUpPlayPositioningClass, chanceCreationPassing, chanceCreationPassingClass, chanceCreationCrossin, chanceCreationCrossingClass, chanceCreationShooting, chanceCreationShootingClass, chanceCreationPositioningClass, chanceCreationPositioningClass, defencePressure, defencePressureClass, defenceAggression, defenceAggressionClass, defenceTeamWidth, defenceTeamWidthClass, defenceDefenderLineClass, ta.date, m.date
--- FROM team_attributes ta
-    -- JOIN matches m
-    --     ON m.home_team_api_id = ta.team_api_id 
- 
-
 WITH stats_match_home AS
 (
 SELECT *
@@ -113,7 +89,9 @@ SELECT *
 FROM away_team
     JOIN home_team
         USING(match_id)
-)
+),
+final_team_attributes AS
+(
 SELECT *
 FROM
     (
@@ -124,12 +102,8 @@ FROM
         FROM match_prepped
         ) AS z 
     ) AS l
-
-
-
-
-
-WITH all_players AS (
+),
+all_players AS (
     SELECT match_id, date AS match_date, home_player_1 AS player_api_id, 'home_player_1' AS role FROM matches WHERE home_player_1 IS NOT NULL
     UNION ALL SELECT match_id, date, home_player_2, 'home_player_2' FROM matches WHERE home_player_2 IS NOT NULL
     UNION ALL SELECT match_id, date, home_player_3, 'home_player_3' FROM matches WHERE home_player_3 IS NOT NULL
@@ -173,8 +147,67 @@ FROM
     ) AS sl
     WHERE date_match >= player_stats_update
     ) AS asd
-                    )
-SELECT match_id, COUNT(DISTINCT role) AS c
-FROM all_players_rated
-WHERE rn = 1
+                    ),
+final_player_attributes AS
+(
+SELECT match_id, SUM(away_player_1_rating) AS away_1, SUM(away_player_2_rating) AS away_2, SUM(away_player_3_rating) AS away_3, 
+SUM(away_player_4_rating) AS away_4, SUM(away_player_5_rating) AS away_5,  SUM(away_player_6_rating) AS away_6, 
+SUM(away_player_7_rating) AS away_7, SUM(away_player_8_rating) AS away_8,  SUM(away_player_9_rating) AS away_9, 
+SUM(away_player_10_rating) AS away_10, SUM(away_player_11_rating) AS away_11,
+
+SUM(home_player_1_rating) AS home_1, SUM(home_player_2_rating) AS home_2, SUM(home_player_3_rating) AS home_3, 
+SUM(home_player_4_rating) AS home_4, SUM(home_player_5_rating) AS home_5,  SUM(home_player_6_rating) AS home_6, 
+SUM(home_player_7_rating) AS home_7, SUM(home_player_8_rating) AS home_8,  SUM(home_player_9_rating) AS home_9, 
+SUM(home_player_10_rating) AS home_10, SUM(home_player_11_rating) AS home_11
+FROM 
+    (
+    SELECT *, 
+        CASE WHEN role = 'away_player_1' THEN overall_rating ELSE 0 END AS away_player_1_rating,
+        CASE WHEN role = 'away_player_2' THEN overall_rating ELSE 0 END AS away_player_2_rating,
+        CASE WHEN role = 'away_player_3' THEN overall_rating ELSE 0 END AS away_player_3_rating,
+        CASE WHEN role = 'away_player_4' THEN overall_rating ELSE 0 END AS away_player_4_rating,
+        CASE WHEN role = 'away_player_5' THEN overall_rating ELSE 0 END AS away_player_5_rating,
+        CASE WHEN role = 'away_player_6' THEN overall_rating ELSE 0 END AS away_player_6_rating,
+        CASE WHEN role = 'away_player_7' THEN overall_rating ELSE 0 END AS away_player_7_rating,
+        CASE WHEN role = 'away_player_8' THEN overall_rating ELSE 0 END AS away_player_8_rating,
+        CASE WHEN role = 'away_player_9' THEN overall_rating ELSE 0 END AS away_player_9_rating,
+        CASE WHEN role = 'away_player_10' THEN overall_rating ELSE 0 END AS away_player_10_rating,
+        CASE WHEN role = 'away_player_11' THEN overall_rating ELSE 0 END AS away_player_11_rating,
+        CASE WHEN role = 'home_player_1' THEN overall_rating ELSE 0 END AS home_player_1_rating,
+        CASE WHEN role = 'home_player_2' THEN overall_rating ELSE 0 END AS home_player_2_rating,
+        CASE WHEN role = 'home_player_3' THEN overall_rating ELSE 0 END AS home_player_3_rating,
+        CASE WHEN role = 'home_player_4' THEN overall_rating ELSE 0 END AS home_player_4_rating,
+        CASE WHEN role = 'home_player_5' THEN overall_rating ELSE 0 END AS home_player_5_rating,
+        CASE WHEN role = 'home_player_6' THEN overall_rating ELSE 0 END AS home_player_6_rating,
+        CASE WHEN role = 'home_player_7' THEN overall_rating ELSE 0 END AS home_player_7_rating,
+        CASE WHEN role = 'home_player_8' THEN overall_rating ELSE 0 END AS home_player_8_rating,
+        CASE WHEN role = 'home_player_9' THEN overall_rating ELSE 0 END AS home_player_9_rating,
+        CASE WHEN role = 'home_player_10' THEN overall_rating ELSE 0 END AS home_player_10_rating,
+        CASE WHEN role = 'home_player_11' THEN overall_rating ELSE 0 END AS home_player_11_rating
+    FROM (
+        SELECT *
+        FROM all_players_rated
+        WHERE rn = 1
+    ) AS ds
+    ) AS de
 GROUP BY match_id
+),
+final_matches AS
+(
+SELECT 
+    "match_id", "stage", "match_api_id", "date", "home_team_api_id", "away_team_api_id", 
+    "winner", "country_id", "league_id", "home_team_api_id", "away_team_api_id"
+    "home_player_X1", "home_player_X2", "home_player_X3", "home_player_X4", "home_player_X5", "home_player_X6", "home_player_X7", "home_player_X8", "home_player_X9", "home_player_X10", "home_player_X11", 
+    "away_player_X1", "away_player_X2", "away_player_X3", "away_player_X4", "away_player_X5", "away_player_X6", "away_player_X7", "away_player_X8", "away_player_X9", "away_player_X10", "away_player_X11", 
+    "home_player_Y1", "home_player_Y2", "home_player_Y3", "home_player_Y4", "home_player_Y5", "home_player_Y6", "home_player_Y7", "home_player_Y8", "home_player_Y9", "home_player_Y10", "home_player_Y11", 
+    "away_player_Y1", "away_player_Y2", "away_player_Y3", "away_player_Y4", "away_player_Y5", "away_player_Y6", "away_player_Y7", "away_player_Y8", "away_player_Y9", "away_player_Y10", "away_player_Y11", 
+    "B365H", "B365D", "B365A", "BWH", "BWD", "BWA", "IWH", "IWD", "IWA", "LBH", "LBD", "LBA", "PSH", "PSD", "PSA", "WHH", "WHD", "WHA", 
+    "VCH", "VCD", "VCA", "GBH", "GBD", "GBA", "BSH", "BSD", "BSA", "SJH", "SJD", "SJA", "season", "goal", "shoton", "shotoff", "foulcommit", "card", "cross", "corner", "possession"
+FROM matches
+)
+SELECT * 
+FROM final_matches
+    JOIN final_team_attributes
+        USING(match_id)
+    JOIN final_player_attributes
+        USING(match_id)
