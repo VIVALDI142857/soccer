@@ -86,9 +86,9 @@ FROM stats_match_home sma
 match_prepped AS
 (
 SELECT * 
-FROM away_team
-    JOIN home_team
-        USING(match_id)
+FROM away_team awt
+    JOIN home_team ht
+        ON awt.match_id = ht.match_id
 ),
 final_team_attributes AS
 (
@@ -206,8 +206,8 @@ SELECT
 FROM matches
 )
 SELECT * 
-FROM final_matches
-    JOIN final_team_attributes
-        USING(match_id)
-    JOIN final_player_attributes
-        USING(match_id)
+FROM final_matches fm
+    JOIN final_team_attributes fta
+        ON fm.match_id = fta.match_id
+    JOIN final_player_attributes fpa
+        ON fm.match_id = fpa.match_id

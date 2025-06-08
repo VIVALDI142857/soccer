@@ -4,3 +4,4 @@ file.ipynb
 config
 .gitignore
 .gitlab-ci.yml
+data
