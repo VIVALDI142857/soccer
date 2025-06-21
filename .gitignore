@@ -5,3 +5,5 @@ config
 .gitignore
 .gitlab-ci.yml
 data
+catboost_info
+
