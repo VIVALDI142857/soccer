@@ -5,6 +5,7 @@ config
 .gitignore
 .gitlab-ci.yml
 data
-catbost_info
+catboost_info
 prepared_data
 mlruns
+vmc
