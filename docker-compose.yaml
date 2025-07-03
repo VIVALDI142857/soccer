@@ -1,10 +1,18 @@
 services:
-  gitlab-runner:
-    image: gitlab/gitlab-runner:latest
-    container_name: gitlab-runner
-    restart: always
-    volumes:
-      - ./config:/etc/gitlab-runner
-      - /var/run/docker.sock:/var/run/docker.sock
-
-# test
+  fastapi: 
+    container_name: fastapi_soccer
+    build: ./fastapi
+    ports: 
+      - "8080:8080"
+    volumes: 
+      - /home/vivaldi/.gcp/arctic-shadow-464800-u6-8f3c4908d10b.json:/home/vivaldi/.gcp/arctic-shadow-464800-u6-8f3c4908d10b.json
+  gradio: 
+    container_name: gradio_soccer
+    build: ./gradio
+    ports: 
+      - "7860:7860"
+  streamlit: 
+    container_name: streamlit_soccer
+    build: ./streamlit
+    ports: 
+      - "8501:8501"

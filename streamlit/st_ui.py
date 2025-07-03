@@ -2,7 +2,8 @@ import streamlit as st
 import pandas as pd
 import requests
 
-base_url = 'http://127.0.0.1:8080'
+# base_url = 'http://127.0.0.1:8080'
+base_url = 'http://fastapi:8080'
 
 st.title('Soccer Predictions')
 
@@ -18,7 +19,7 @@ if x_file:
 
 dtypes_file = st.file_uploader('Upload your dtypes.json file', type=['json'])
 if dtypes_file:
-    dt = pd.read_json(dtypes_file)
+    dt = pd.read_json(dtypes_file, typ='series')
 
 st.dataframe(df)
 
@@ -26,7 +27,7 @@ if st.sidebar.button('Score Prediction'):
     if df is not None and dt is not None:
         url = f'{base_url}/predict_score_from_file'
         response = requests.post(url, files={
-            "x_file": ("data.csv", df.to_csv(index=False), "text/csv"),
+            "x_file": ("data.csv", df.to_csv(index=True), "text/csv"),
             "dtypes_file": ("dtypes.json", dt.to_json(), "application/json")
         })
         if response.status_code == 200:
@@ -38,7 +39,7 @@ if st.sidebar.button('Winner Prediction'):
     if df is not None and dt is not None:
         url = f'{base_url}/predict_result_from_file'
         response = requests.post(url, files={
-            "x_file": ("data.csv", df.to_csv(index=False), "text/csv"),
+            "x_file": ("data.csv", df.to_csv(index=True), "text/csv"),
             "dtypes_file": ("dtypes.json", dt.to_json(), "application/json")
         })
         if response.status_code == 200:

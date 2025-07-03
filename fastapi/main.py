@@ -9,13 +9,13 @@ load_dotenv(override=True)
 app = FastAPI()
 
 home_team_score_regressor = mlflow.sklearn.load_model(
-    '../mlruns/17/4300496c21854a798c0b013cf3ec4785/artifacts/catboost_home'
+    'gs://mlflow_gt/mlruns/17/4300496c21854a798c0b013cf3ec4785/artifacts/catboost_home'
 )
 away_team_score_regressor = mlflow.sklearn.load_model(
-    '../mlruns/17/9e907798cf694ca4b17055b3f67fa052/artifacts/catboost_away'
+    'gs://mlflow_gt/mlruns/17/9e907798cf694ca4b17055b3f67fa052/artifacts/catboost_away'
 )
 winner_classifier = mlflow.sklearn.load_model(
-    '../mlruns/19/5c7489eb43a1464bb25d3422f51dbbc6/artifacts/catboost_home'
+    'gs://mlflow_gt/mlruns/19/5c7489eb43a1464bb25d3422f51dbbc6/artifacts/catboost_home'
 )
 
 @app.post('/predict_score_from_file')

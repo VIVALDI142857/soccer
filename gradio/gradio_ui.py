@@ -1,8 +1,10 @@
 import gradio as gr
 import pandas as pd
 import requests
+import io
 
-base_url = 'http://127.0.0.1:8080'
+# base_url = 'http://127.0.0.1:8080'
+base_url = 'http://fastapi:8080'
 
 def predict_score(X, dtypes):
     if X.name.endswith('.csv'):
@@ -10,7 +12,7 @@ def predict_score(X, dtypes):
     else:
         df = pd.read_excel(X)
 
-    dt_file = pd.read_json(dtypes.read(), typ='series')
+    dt_file = pd.read_json(dtypes, typ='series')
 
     url = f'{base_url}/predict_score_from_file'
     response = requests.post(url, files={
@@ -28,7 +30,7 @@ def predict_result(X, dtypes):
     else:
         df = pd.read_excel(X)
 
-    dt_file = pd.read_json(dtypes.read(), typ='series')
+    dt_file = pd.read_json(dtypes, typ='series')
 
     url = f'{base_url}/predict_result_from_file'
     response = requests.post(url, files={
@@ -41,9 +43,9 @@ def predict_result(X, dtypes):
         return pd.DataFrame(json_data)
 
 def export_csv(dataframe):
-    filename = "predictions.csv"
-    dataframe.to_csv(filename, index=False)
-    return filename
+    filepath = "/tmp/export.csv"
+    dataframe.to_csv(filepath, index=False)
+    return filepath
 
 with gr.Blocks() as demo:
     with gr.Row():
@@ -63,8 +65,8 @@ with gr.Blocks() as demo:
         export_result_btn = gr.Button("Export Result Predictions to CSV")
 
     with gr.Row():
-        download_preds_score = gr.File(interactive=False, visible=False)
-        download_preds_result = gr.File(interactive=False, visible=False)
+        download_preds_score = gr.File(label="Download Score Predictions", interactive=True, visible=True)
+        download_preds_result = gr.File(label="Download Result Predictions", interactive=True, visible=True)
 
     btn_predict_score.click(fn=predict_score, inputs=[upload, upload_dt], outputs=df_output_score)
     btn_predict_result.click(fn=predict_result, inputs=[upload, upload_dt], outputs=df_output_result)

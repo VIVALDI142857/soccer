@@ -6,19 +6,18 @@ services:
 variables:
   DOCKER_DRIVER: overlay2
   REGISTRY_IMAGE: us-central1-docker.pkg.dev
-  PROJECT_FOLDER: inst-identitiy-prediction
-  CLUSTER_NAME: cluster-1
-  ZONE: us-central1-c
-  GRADIO_NAME: gradio-service
-  STREAMLIT_NAME: streamlit-service
-  FASTAPI_NAME: fastapi-service
+  PROJECT_FOLDER: euro-soccer-prediction
+  # CLUSTER_NAME: cluster-1
+  # ZONE: us-central1-c
+  FASTAPI_NAME: fastapi-service_es
   API_FOLDER: fastapi
-  STREAMLIT_FOLDER: streamlit
-  GRADIO_FOLDER: gradio
-
-  VERSION_GRADIO: 0.11
-  VERSION_STREAMLIT: 0.11
   VERSION_FASTAPI: 0.11
+  # STREAMLIT_FOLDER: streamlit
+  # GRADIO_FOLDER: gradio
+  # GRADIO_NAME: gradio-service_es
+  # STREAMLIT_NAME: streamlit-service_es
+  # VERSION_GRADIO: 0.11
+  # VERSION_STREAMLIT: 0.11
 
 stages:
   - build_deploy
@@ -33,20 +32,22 @@ build_deploy:
   stage: build_deploy
   script:
     # Копируем временный файл с GCP credentials, который мы добавили в переменные GitLab и который был перемещён во временный файл
-    - echo "$GCP_KEY" > /tmp/ci-cd-756.json
-    - echo "$ENV"
+    - echo "$GCP_KEY" > ./$API_FOLDER/arctic_shadow.json
     - printf "%b\n" "$ENV" > ./$API_FOLDER/.env_secret_file
-    - echo "$GCP_CLOUD_STORAGE_KEY" > ./$API_FOLDER/mlflow-access.json 
     # Аутентификация в Google с помощью этого сервисного аккаунта
-    - gcloud auth activate-service-account --key-file=/tmp/ci-cd-756.json
+    - gcloud auth activate-service-account --key-file=./$API_FOLDER/arctic_shadow.json
+
+    - gcloud config set account gt-mlflow-s3-admin@arctic-shadow-464800-u6.iam.gserviceaccount.com
+    - gcloud auth list
 
     # Устанавливаем проект в GCP, также переменная задана в GitLab
     - gcloud config set project $PROJECT_ID
 
     # Отправляем сборку в Cloud Build, используя cloudbuild.yaml
-    - gcloud builds submit --config=cloudbuild.yaml --substitutions=_REGISTRY_IMAGE=$REGISTRY_IMAGE,_PROJECT_FOLDER=$PROJECT_FOLDER,_PROJECT_ID=$PROJECT_ID,_CLUSTER_NAME=$CLUSTER_NAME,_ZONE=$ZONE,_FASTAPI_NAME=$FASTAPI_NAME,_STREAMLIT_NAME=$STREAMLIT_NAME,_GRADIO_NAME=$GRADIO_NAME,_VERSION_FASTAPI=$VERSION_FASTAPI,_VERSION_GRADIO=$VERSION_GRADIO,_VERSION_STREAMLIT=$VERSION_STREAMLIT .
+    - gcloud builds submit --config=cloudbuild.yaml --substitutions=_REGISTRY_IMAGE=$REGISTRY_IMAGE,_PROJECT_FOLDER=$PROJECT_FOLDER,_PROJECT_ID=$PROJECT_ID,_FASTAPI_NAME=$FASTAPI_NAME,_VERSION_FASTAPI=$VERSION_FASTAPI,_API_FOLDER=$API_FOLDER .
   only:
     - main
 
 
+# _CLUSTER_NAME=$CLUSTER_NAME,_ZONE=$ZONE,_STREAMLIT_NAME=$STREAMLIT_NAME,_GRADIO_NAME=$GRADIO_NAME,_VERSION_GRADIO=$VERSION_GRADIO,_VERSION_STREAMLIT=$VERSION_STREAMLIT .
 # _API_FOLDER=$API_FOLDER,_STREAMLIT_FOLDER=$STREAMLIT_FOLDER,_GRADIO_FOLDER=$GRADIO_FOLDER
