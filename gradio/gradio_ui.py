@@ -1,42 +1,75 @@
 import gradio as gr
 import pandas as pd
 import requests
-import io
 
-base_url = 'https://fastapi-service-54046896045.us-central1.run.app'
+base_url = 'http://127.0.0.1:8080'
 
-def predict(file):
-    filename = file.name
-    if filename.endswith('.csv'):
-        df = pd.read_csv(file)
+def predict_score(X, dtypes):
+    if X.name.endswith('.csv'):
+        df = pd.read_csv(X)
     else:
-        df = pd.read_excel(file)
+        df = pd.read_excel(X)
 
-    url = f'{base_url}/predict_file'
-    response = requests.post(url=url, files={'file':('data.csv', df.to_csv(index=False), 'text/csv')})
+    dt_file = pd.read_json(dtypes.read(), typ='series')
+
+    url = f'{base_url}/predict_score_from_file'
+    response = requests.post(url, files={
+        'x_file': ('data.csv', df.to_csv(index=False), 'text/csv'),
+        'dtypes_file': ('dtypes.json', dt_file.to_json(), 'application/json')
+    })
 
     if response.status_code == 200:
         json_data = response.json()
+        return pd.DataFrame(json_data)
 
-        df_pred = pd.read_csv(io.StringIO(json_data))
-        return df_pred
+def predict_result(X, dtypes):
+    if X.name.endswith('.csv'):
+        df = pd.read_csv(X)
+    else:
+        df = pd.read_excel(X)
 
+    dt_file = pd.read_json(dtypes.read(), typ='series')
 
-def export_csv(dataframe, *args):
+    url = f'{base_url}/predict_result_from_file'
+    response = requests.post(url, files={
+        'x_file': ('data.csv', df.to_csv(index=False), 'text/csv'),
+        'dtypes_file': ('dtypes.json', dt_file.to_json(), 'application/json')
+    })
+
+    if response.status_code == 200:
+        json_data = response.json()
+        return pd.DataFrame(json_data)
+
+def export_csv(dataframe):
     filename = "predictions.csv"
     dataframe.to_csv(filename, index=False)
-    return gr.File(value=filename, visible=True) 
+    return filename
 
 with gr.Blocks() as demo:
     with gr.Row():
         upload = gr.File(label="Upload CSV/Excel", file_types=[".csv", ".xls", ".xlsx"])
-        df_output = gr.Dataframe()
-        
-        with gr.Column():
-            export_btn = gr.Button("Export to CSV")
-            download = gr.File(interactive=False, visible=False)
-    
-    upload.change(predict, upload, df_output)
-    export_btn.click(export_csv, inputs=[df_output, download], outputs=download)
+        upload_dt = gr.File(label="Upload dtypes.json", file_types=[".json"])
+
+    with gr.Row():
+        btn_predict_score = gr.Button("Predict Score")
+        btn_predict_result = gr.Button("Predict Result")
+
+    with gr.Row():
+        df_output_score = gr.Dataframe(label="Score Predictions")
+        df_output_result = gr.Dataframe(label="Result Predictions")
+
+    with gr.Row():
+        export_score_btn = gr.Button("Export Score Predictions to CSV")
+        export_result_btn = gr.Button("Export Result Predictions to CSV")
+
+    with gr.Row():
+        download_preds_score = gr.File(interactive=False, visible=False)
+        download_preds_result = gr.File(interactive=False, visible=False)
+
+    btn_predict_score.click(fn=predict_score, inputs=[upload, upload_dt], outputs=df_output_score)
+    btn_predict_result.click(fn=predict_result, inputs=[upload, upload_dt], outputs=df_output_result)
+
+    export_score_btn.click(fn=export_csv, inputs=df_output_score, outputs=download_preds_score)
+    export_result_btn.click(fn=export_csv, inputs=df_output_result, outputs=download_preds_result)
 
 demo.launch(server_name="0.0.0.0", server_port=7860)

@@ -1,38 +1,47 @@
 import streamlit as st
-import os 
 import pandas as pd
 import requests
-import mlflow
-import json
-from sklearn.metrics import f1_score
 
-base_url = 'https://fastapi-service-54046896045.us-central1.run.app'
+base_url = 'http://127.0.0.1:8080'
 
+st.title('Soccer Predictions')
 
 df = None
-file = None
+dt = None
 
-st.title('Hello')
-file = st.file_uploader('Upload your file', type=['csv', 'xls', 'xlsx'])
-if file:
-    if file.name.endswith('csv'):
-        df = pd.read_csv(file)
+x_file = st.file_uploader('Upload your X file', type=['csv', 'xls', 'xlsx'])
+if x_file:
+    if x_file.name.endswith('csv'):
+        df = pd.read_csv(x_file)
     else:
-        df = pd.read_excel(file)
-        
-        
+        df = pd.read_excel(x_file)
 
-    st.dataframe(df)
-    st.write(df)
+dtypes_file = st.file_uploader('Upload your dtypes.json file', type=['json'])
+if dtypes_file:
+    dt = pd.read_json(dtypes_file)
 
-if st.sidebar.button('predict'):
-    if file:
-        url = f'{base_url}/predict_file'
-        response = requests.post(url, files={"file": ("data.csv", df.to_csv(index=False), "text/csv")})
+st.dataframe(df)
 
+if st.sidebar.button('Score Prediction'):
+    if df is not None and dt is not None:
+        url = f'{base_url}/predict_score_from_file'
+        response = requests.post(url, files={
+            "x_file": ("data.csv", df.to_csv(index=False), "text/csv"),
+            "dtypes_file": ("dtypes.json", dt.to_json(), "application/json")
+        })
         if response.status_code == 200:
             json_data = response.json()
-            pred = pd.read_json(json_data)
-            st.download_button('download csv', data=pred.to_csv(index=False), file_name='preds.csv', mime='text/csv')
+            score_pred = pd.DataFrame(json_data)
+            st.download_button('Download score predictions CSV', data=score_pred.to_csv(index=False), file_name='score_preds.csv', mime='text/csv')
 
-          
+if st.sidebar.button('Winner Prediction'):
+    if df is not None and dt is not None:
+        url = f'{base_url}/predict_result_from_file'
+        response = requests.post(url, files={
+            "x_file": ("data.csv", df.to_csv(index=False), "text/csv"),
+            "dtypes_file": ("dtypes.json", dt.to_json(), "application/json")
+        })
+        if response.status_code == 200:
+            json_data = response.json()
+            winner_pred = pd.DataFrame(json_data)
+            st.download_button('Download winner predictions CSV', data=winner_pred.to_csv(index=False), file_name='winner_preds.csv', mime='text/csv')
