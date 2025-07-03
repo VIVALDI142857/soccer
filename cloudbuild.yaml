@@ -29,7 +29,7 @@ steps:
   - name: "gcr.io/cloud-builders/gcloud"
     args:
       [
-        "run", "deploy", "fastapi-service_es",
+        "run", "deploy", "$_FASTAPI_NAME",
         "--image", "$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_FASTAPI_NAME:$_VERSION_FASTAPI",
         "--region", "us-central1",
         "--platform", "managed",
@@ -58,7 +58,7 @@ steps:
 #   - name: "gcr.io/cloud-builders/gcloud"
 #     args:
 #       [
-#         "run", "deploy", "streamlit-service_es",
+#         "run", "deploy", "$_STREAMLIT_NAME",
 #         "--image", "$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_STREAMLIT_NAME:$_VERSION_STREAMLIT",
 #         "--region", "us-central1",
 #         "--platform", "managed",
@@ -88,7 +88,7 @@ steps:
 #   - name: "gcr.io/cloud-builders/gcloud"
 #     args:
 #       [
-#         "run", "deploy", "gradio-service_es",
+#         "run", "deploy", "$_GRADIO_NAME",
 #         "--image", "$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_GRADIO_NAME:$_VERSION_GRADIO",
 #         "--region", "us-central1",
 #         "--platform", "managed",
