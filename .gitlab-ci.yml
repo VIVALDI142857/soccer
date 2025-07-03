@@ -9,7 +9,7 @@ variables:
   PROJECT_FOLDER: euro-soccer-prediction
   # CLUSTER_NAME: cluster-1
   # ZONE: us-central1-c
-  FASTAPI_NAME: fastapi-service_es
+  FASTAPI_NAME: fastapi-service-es
   API_FOLDER: fastapi
   VERSION_FASTAPI: 0.11
   # STREAMLIT_FOLDER: streamlit
