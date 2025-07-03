@@ -3,7 +3,7 @@ import pandas as pd
 import requests
 
 # base_url = 'http://127.0.0.1:8080'
-base_url = 'http://fastapi:8080'
+base_url = 'https://fastapi-service-es-883635638663.us-central1.run.app'
 
 st.title('Soccer Predictions')
 
