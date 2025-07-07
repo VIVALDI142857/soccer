@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: __PROJECT_NAME__-fastapi
+  namespace: soccer-ml
+  labels:
+    app: soccer-fastapi
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: soccer-fastapi
+  template:
+    metadata:
+      labels:
+        app: soccer-fastapi
+    spec:
+      containers:
+      - name: soccer-fastapi
+        image: __FASTAPI_IMAGE__
+        ports:
+        - containerPort: 8080
+        resources:
+          requests:
+            cpu: "1000m"
+            memory: "512Mi"
+          limits:
+            cpu: "1000m"
+            memory: "512Mi"

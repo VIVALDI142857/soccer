@@ -2,27 +2,28 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: __PROJECT_NAME__-fastapi
+  namespace: instagram-ml
   labels:
-    app: fastapi
+    app: instagram-fastapi
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
-      app: fastapi
+      app: instagram-fastapi
   template:
     metadata:
       labels:
-        app: fastapi
+        app: instagram-fastapi
     spec:
       containers:
-      - name: fastapi
+      - name: instagram-fastapi
         image: __FASTAPI_IMAGE__
         ports:
         - containerPort: 8080
         resources:
           requests:
-            memory: "256Mi"
-            cpu: "125m"
+            cpu: "1000m"
+            memory: "512Mi"
           limits:
-            memory: "256Mi"
-            cpu: "200m"
+            cpu: "1000m"
+            memory: "512Mi"

@@ -2,24 +2,28 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: __PROJECT_NAME__-streamlit
+  namespace: soccer-ml
   labels:
-    app: streamlit
+    app: soccer-streamlit
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
-      app: streamlit
+      app: soccer-streamlit
   template:
     metadata:
       labels:
-        app: streamlit
+        app: soccer-streamlit
     spec:
       containers:
-      - name: streamlit
+      - name: soccer-streamlit
         image: __STREAMLIT_IMAGE__
         ports:
         - containerPort: 8501
         resources:
           requests:
-            memory: "256Mi"
-            cpu: "125m"
+            cpu: "1000m"
+            memory: "512Mi"
+          limits:
+            cpu: "1000m"
+            memory: "512Mi"

@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: __PROJECT_NAME__-streamlit
+  namespace: instagram-ml
+  labels:
+    app: instagram-streamlit
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: instagram-streamlit
+  template:
+    metadata:
+      labels:
+        app: instagram-streamlit
+    spec:
+      containers:
+      - name: instagram-streamlit
+        image: __STREAMLIT_IMAGE__
+        ports:
+        - containerPort: 8501
+        resources:
+          requests:
+            cpu: "1000m"
+            memory: "512Mi"
+          limits:
+            cpu: "1000m"
+            memory: "512Mi"

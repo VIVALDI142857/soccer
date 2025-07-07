@@ -1,46 +1,93 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: my-ingress
+  name: instagram-ingress
+  namespace: instagram-ml
   annotations:
     kubernetes.io/ingress.class: "nginx"
     cert-manager.io/cluster-issuer: "letsencrypt-prod"
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
 spec:
   tls:
   - hosts:
-    - inst-identity-api.duckdns.org 
-    - inst-identity-streamlit.duckdns.org 
-    - inst-identity-gradio.duckdns.org 
-    secretName: my-ingress-tls
+    - inst-api.mlpanel.org
+    - inst-ui.mlpanel.org
+    - inst-lab.mlpanel.org
+    secretName: instagram-tls
   rules:
-  - host: inst-identity-api.duckdns.org 
+  - host: inst-api.mlpanel.org
     http:
       paths:
       - path: /
         pathType: Prefix
         backend:
           service:
-            name: fastapi-service
+            name: instagram-fastapi-service
             port:
               number: 8080
-  - host: inst-identity-streamlit.duckdns.org 
+  - host: inst-ui.mlpanel.org
     http:
       paths:
       - path: /
         pathType: Prefix
         backend:
           service:
-            name: streamlit-service
+            name: instagram-streamlit-service
             port:
               number: 8501
-  - host: inst-identity-gradio.duckdns.org 
+  - host: inst-lab.mlpanel.org
     http:
       paths:
       - path: /
         pathType: Prefix
         backend:
           service:
-            name: gradio-service
+            name: instagram-gradio-service
+            port:
+              number: 7860
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: soccer-ingress
+  namespace: soccer-ml
+  annotations:
+    kubernetes.io/ingress.class: "nginx"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+spec:
+  tls:
+  - hosts:
+    - soccer-api.mlpanel.org
+    - soccer-ui.mlpanel.org
+    - soccer-lab.mlpanel.org
+    secretName: soccer-tls
+  rules:
+  - host: soccer-api.mlpanel.org
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: soccer-fastapi-service
+            port:
+              number: 8080
+  - host: soccer-ui.mlpanel.org
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: soccer-streamlit-service
+            port:
+              number: 8501
+  - host: soccer-lab.mlpanel.org
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: soccer-gradio-service
             port:
               number: 7860

@@ -1,13 +1,13 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: streamlit-service
+  name: soccer-streamlit-service
+  namespace: soccer-ml
 spec:
   selector:
-    app: streamlit
+    app: soccer-streamlit
   ports:
   - protocol: TCP
     port: 80
     targetPort: 8501
   type: ClusterIP
-

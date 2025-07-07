@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: __PROJECT_NAME__-gradio
+  namespace: soccer-ml
+  labels:
+    app: soccer-gradio
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: soccer-gradio
+  template:
+    metadata:
+      labels:
+        app: soccer-gradio
+    spec:
+      containers:
+      - name: soccer-gradio
+        image: __GRADIO_IMAGE__
+        ports:
+        - containerPort: 7860
+        resources:
+          requests:
+            cpu: "1000m"
+            memory: "512Mi"
+          limits:
+            cpu: "1000m"
+            memory: "512Mi"

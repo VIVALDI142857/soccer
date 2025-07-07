@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: instagram-gradio-service
+  namespace: instagram-ml
+spec:
+  selector:
+    app: instagram-gradio
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 7860
+  type: ClusterIP

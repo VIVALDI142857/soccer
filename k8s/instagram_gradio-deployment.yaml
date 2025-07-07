@@ -2,24 +2,28 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: __PROJECT_NAME__-gradio
+  namespace: instagram-ml
   labels:
-    app: gradio
+    app: instagram-gradio
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
-      app: gradio
+      app: instagram-gradio
   template:
     metadata:
       labels:
-        app: gradio
+        app: instagram-gradio
     spec:
       containers:
-      - name: gradio
+      - name: instagram-gradio
         image: __GRADIO_IMAGE__
         ports:
         - containerPort: 7860
         resources:
           requests:
+            cpu: "1000m"
             memory: "512Mi"
-            cpu: "250m"
+          limits: 
+            cpu: "1000m"
+            memory: "512Mi"
