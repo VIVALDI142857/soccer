@@ -111,7 +111,7 @@ steps:
           -e "s|__GRADIO_IMAGE__|$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_GRADIO_NAME:$_VERSION_GRADIO|g" \
           -e "s|__PROJECT_NAME__|$_PROJECT_FOLDER|g"
         # Apply the whole folder (recursively, if you want sub-dirs too)
-        kubectl apply -R -f ./k8s/
+        kubectl apply -f ./k8s/
 
 options:
   logging: CLOUD_LOGGING_ONLY
