@@ -23,7 +23,7 @@ spec:
           service:
             name: instagram-fastapi-service
             port:
-              number: 8080
+              number: 80
   - host: inst-ui.mlpanel.org
     http:
       paths:
@@ -33,7 +33,7 @@ spec:
           service:
             name: instagram-streamlit-service
             port:
-              number: 8501
+              number: 80
   - host: inst-lab.mlpanel.org
     http:
       paths:
@@ -43,7 +43,7 @@ spec:
           service:
             name: instagram-gradio-service
             port:
-              number: 7860
+              number: 80
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -70,7 +70,7 @@ spec:
           service:
             name: soccer-fastapi-service
             port:
-              number: 8080
+              number: 80
   - host: soccer-ui.mlpanel.org
     http:
       paths:
@@ -80,7 +80,7 @@ spec:
           service:
             name: soccer-streamlit-service
             port:
-              number: 8501
+              number: 80
   - host: soccer-lab.mlpanel.org
     http:
       paths:
@@ -90,4 +90,4 @@ spec:
           service:
             name: soccer-gradio-service
             port:
-              number: 7860
+              number: 80
