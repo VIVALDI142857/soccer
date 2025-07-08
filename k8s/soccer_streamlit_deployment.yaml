@@ -1,7 +1,7 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: __PROJECT_NAME__-streamlit
+  name: soccer-streamlit
   namespace: soccer-ml
   labels:
     app: soccer-streamlit

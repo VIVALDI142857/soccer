@@ -1,7 +1,7 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: __PROJECT_NAME__-gradio
+  name: instagram-gradio
   namespace: instagram-ml
   labels:
     app: instagram-gradio

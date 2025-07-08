@@ -108,8 +108,7 @@ steps:
         find k8s -type f -name '*.yaml' -print0 | xargs -0 sed -i \
           -e "s|__FASTAPI_IMAGE__|$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_FASTAPI_NAME:$_VERSION_FASTAPI|g" \
           -e "s|__STREAMLIT_IMAGE__|$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_STREAMLIT_NAME:$_VERSION_STREAMLIT|g" \
-          -e "s|__GRADIO_IMAGE__|$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_GRADIO_NAME:$_VERSION_GRADIO|g" \
-          -e "s|__PROJECT_NAME__|$_PROJECT_FOLDER|g"
+          -e "s|__GRADIO_IMAGE__|$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_GRADIO_NAME:$_VERSION_GRADIO|g"
         # Apply the whole folder (recursively, if you want sub-dirs too)
         kubectl apply -f ./k8s/
 
