@@ -4,7 +4,8 @@ import requests
 import io
 
 # base_url = 'http://127.0.0.1:8080'
-base_url = 'https://fastapi-service-es-883635638663.us-central1.run.app'
+# base_url = 'https://fastapi-service-es-883635638663.us-central1.run.app'
+base_url = 'http://soccer-fastapi-service.soccer-ml.svc.cluster.local'
 
 def predict_score(X, dtypes):
     if X.name.endswith('.csv'):

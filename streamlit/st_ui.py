@@ -3,7 +3,8 @@ import pandas as pd
 import requests
 
 # base_url = 'http://127.0.0.1:8080'
-base_url = 'https://fastapi-service-es-883635638663.us-central1.run.app'
+# base_url = 'https://soccer-fastapi-6bb8c5bd94-t5x29.us-central1.run.app'
+base_url = 'http://soccer-fastapi-service.soccer-ml.svc.cluster.local'
 
 st.title('Soccer Predictions')
 

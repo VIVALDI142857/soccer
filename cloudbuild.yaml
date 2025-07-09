@@ -8,23 +8,23 @@ steps:
 # #   #     - |
 # #   #       echo "$_ENV" > "$_PROJECT_FOLDER/.env"
 # #   #       echo "$_GCP_CLOUD_STORAGE_KEY" > "$_PROJECT_FOLDER/mlflow-access.json"
-  # # Сборка fastapi
-  # - name: "gcr.io/cloud-builders/docker"
-  #   args:
-  #     [
-  #       "build",
-  #       "$_API_FOLDER",
-  #       "-t",
-  #       "$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_FASTAPI_NAME:$_VERSION_FASTAPI"
-  #     ]
+  # Сборка fastapi
+  - name: "gcr.io/cloud-builders/docker"
+    args:
+      [
+        "build",
+        "$_API_FOLDER",
+        "-t",
+        "$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_FASTAPI_NAME:$_VERSION_FASTAPI"
+      ]
 
-  # # Push fastapi
-  # - name: "gcr.io/cloud-builders/docker"
-  #   args:
-  #     [
-  #       "push",
-  #       "$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_FASTAPI_NAME:$_VERSION_FASTAPI"
-  #     ]
+  # Push fastapi
+  - name: "gcr.io/cloud-builders/docker"
+    args:
+      [
+        "push",
+        "$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_FASTAPI_NAME:$_VERSION_FASTAPI"
+      ]
   # # Деплой fastapi
   # - name: "gcr.io/cloud-builders/gcloud"
   #   args:
@@ -36,23 +36,24 @@ steps:
   #       "--allow-unauthenticated",
   #       "--port", "8080"
   #     ]
-  # build stremlit
-  # - name: "gcr.io/cloud-builders/docker"
-  #   args:
-  #     [
-  #       "build",
-  #       "$_STREAMLIT_FOLDER",
-  #       "-t", 
-  #       "$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_STREAMLIT_NAME:$_VERSION_STREAMLIT"
-  #     ]
 
-  # # push streamlit
-  # - name: "gcr.io/cloud-builders/docker"
-  #   args:
-  #     [
-  #       "push",
-  #        "$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_STREAMLIT_NAME:$_VERSION_STREAMLIT"
-  #     ]
+  # build stremlit
+  - name: "gcr.io/cloud-builders/docker"
+    args:
+      [
+        "build",
+        "$_STREAMLIT_FOLDER",
+        "-t", 
+        "$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_STREAMLIT_NAME:$_VERSION_STREAMLIT"
+      ]
+
+  # push streamlit
+  - name: "gcr.io/cloud-builders/docker"
+    args:
+      [
+        "push",
+         "$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_STREAMLIT_NAME:$_VERSION_STREAMLIT"
+      ]
 
   # # deploy streamlit
   # - name: "gcr.io/cloud-builders/gcloud"
@@ -66,23 +67,23 @@ steps:
   #       "--port", "8501"
   #     ]
 
-  # # build gradio
-  # - name: "gcr.io/cloud-builders/docker"
-  #   args:
-  #     [
-  #       "build",
-  #       "$_GRADIO_FOLDER",
-  #       "-t", 
-  #       "$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_GRADIO_NAME:$_VERSION_GRADIO"
-  #     ]
+  # build gradio
+  - name: "gcr.io/cloud-builders/docker"
+    args:
+      [
+        "build",
+        "$_GRADIO_FOLDER",
+        "-t", 
+        "$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_GRADIO_NAME:$_VERSION_GRADIO"
+      ]
 
-  # # push gradio
-  # - name: "gcr.io/cloud-builders/docker"
-  #   args:
-  #     [
-  #       "push",
-  #        "$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_GRADIO_NAME:$_VERSION_GRADIO"
-  #     ]
+  # push gradio
+  - name: "gcr.io/cloud-builders/docker"
+    args:
+      [
+        "push",
+         "$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_GRADIO_NAME:$_VERSION_GRADIO"
+      ]
 
   # # deploy gradio
   # - name: "gcr.io/cloud-builders/gcloud"
