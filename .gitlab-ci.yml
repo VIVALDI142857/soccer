@@ -11,10 +11,10 @@ variables:
   CLUSTER_NAME: ml-panel  
   ZONE: us-east1
   FASTAPI_NAME: fastapi-service-es
-  API_FOLDER: fastapi
+  # API_FOLDER: fastapi
+  # STREAMLIT_FOLDER: streamlit
+  # GRADIO_FOLDER: gradio
   VERSION_FASTAPI: 0.12
-  STREAMLIT_FOLDER: streamlit
-  GRADIO_FOLDER: gradio
   GRADIO_NAME: gradio-service-es
   STREAMLIT_NAME: streamlit-service-es
   VERSION_GRADIO: 0.12
