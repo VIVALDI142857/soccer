@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
       - name: instagram-streamlit
-        image: __STREAMLIT_IMAGE__
+        image: __INST_STREAMLIT_IMAGE__
         ports:
         - containerPort: 8501
         resources:

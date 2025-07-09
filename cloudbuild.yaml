@@ -8,23 +8,23 @@ steps:
 # #   #     - |
 # #   #       echo "$_ENV" > "$_PROJECT_FOLDER/.env"
 # #   #       echo "$_GCP_CLOUD_STORAGE_KEY" > "$_PROJECT_FOLDER/mlflow-access.json"
-  # Сборка fastapi
-  - name: "gcr.io/cloud-builders/docker"
-    args:
-      [
-        "build",
-        "$_API_FOLDER",
-        "-t",
-        "$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_FASTAPI_NAME:$_VERSION_FASTAPI"
-      ]
+  # # Сборка fastapi
+  # - name: "gcr.io/cloud-builders/docker"
+  #   args:
+  #     [
+  #       "build",
+  #       "$_API_FOLDER",
+  #       "-t",
+  #       "$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_FASTAPI_NAME:$_VERSION_FASTAPI"
+  #     ]
 
-  # Push fastapi
-  - name: "gcr.io/cloud-builders/docker"
-    args:
-      [
-        "push",
-        "$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_FASTAPI_NAME:$_VERSION_FASTAPI"
-      ]
+  # # Push fastapi
+  # - name: "gcr.io/cloud-builders/docker"
+  #   args:
+  #     [
+  #       "push",
+  #       "$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_FASTAPI_NAME:$_VERSION_FASTAPI"
+  #     ]
   # # Деплой fastapi
   # - name: "gcr.io/cloud-builders/gcloud"
   #   args:
@@ -37,23 +37,23 @@ steps:
   #       "--port", "8080"
   #     ]
 
-  # build stremlit
-  - name: "gcr.io/cloud-builders/docker"
-    args:
-      [
-        "build",
-        "$_STREAMLIT_FOLDER",
-        "-t", 
-        "$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_STREAMLIT_NAME:$_VERSION_STREAMLIT"
-      ]
+  # # build stremlit
+  # - name: "gcr.io/cloud-builders/docker"
+  #   args:
+  #     [
+  #       "build",
+  #       "$_STREAMLIT_FOLDER",
+  #       "-t", 
+  #       "$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_STREAMLIT_NAME:$_VERSION_STREAMLIT"
+  #     ]
 
-  # push streamlit
-  - name: "gcr.io/cloud-builders/docker"
-    args:
-      [
-        "push",
-         "$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_STREAMLIT_NAME:$_VERSION_STREAMLIT"
-      ]
+  # # push streamlit
+  # - name: "gcr.io/cloud-builders/docker"
+  #   args:
+  #     [
+  #       "push",
+  #        "$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_STREAMLIT_NAME:$_VERSION_STREAMLIT"
+  #     ]
 
   # # deploy streamlit
   # - name: "gcr.io/cloud-builders/gcloud"
@@ -67,23 +67,23 @@ steps:
   #       "--port", "8501"
   #     ]
 
-  # build gradio
-  - name: "gcr.io/cloud-builders/docker"
-    args:
-      [
-        "build",
-        "$_GRADIO_FOLDER",
-        "-t", 
-        "$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_GRADIO_NAME:$_VERSION_GRADIO"
-      ]
+  # # build gradio
+  # - name: "gcr.io/cloud-builders/docker"
+  #   args:
+  #     [
+  #       "build",
+  #       "$_GRADIO_FOLDER",
+  #       "-t", 
+  #       "$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_GRADIO_NAME:$_VERSION_GRADIO"
+  #     ]
 
-  # push gradio
-  - name: "gcr.io/cloud-builders/docker"
-    args:
-      [
-        "push",
-         "$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_GRADIO_NAME:$_VERSION_GRADIO"
-      ]
+  # # push gradio
+  # - name: "gcr.io/cloud-builders/docker"
+  #   args:
+  #     [
+  #       "push",
+  #        "$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_GRADIO_NAME:$_VERSION_GRADIO"
+  #     ]
 
   # # deploy gradio
   # - name: "gcr.io/cloud-builders/gcloud"
@@ -109,7 +109,10 @@ steps:
         find k8s -type f -name '*.yaml' -print0 | xargs -0 sed -i \
           -e "s|__FASTAPI_IMAGE__|$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_FASTAPI_NAME:$_VERSION_FASTAPI|g" \
           -e "s|__STREAMLIT_IMAGE__|$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_STREAMLIT_NAME:$_VERSION_STREAMLIT|g" \
-          -e "s|__GRADIO_IMAGE__|$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_GRADIO_NAME:$_VERSION_GRADIO|g"
+          -e "s|__GRADIO_IMAGE__|$_REGISTRY_IMAGE/$_PROJECT_ID/$_PROJECT_FOLDER/$_GRADIO_NAME:$_VERSION_GRADIO|g" \
+          -e "s|__INST_FASTAPI_IMAGE__|$_REGISTRY_IMAGE/$_PROJECT_ID/$_INST_PROJECT_FOLDER/$_INST_FASTAPI_NAME:$_VERSION_FASTAPI|g" \
+          -e "s|__INST_STREAMLIT_IMAGE__|$_REGISTRY_IMAGE/$_PROJECT_ID/$_INST_PROJECT_FOLDER/$_INST_STREAMLIT_NAME:$_VERSION_STREAMLIT|g" \
+          -e "s|__INST_GRADIO_IMAGE__|$_REGISTRY_IMAGE/$_PROJECT_ID/$_INST_PROJECT_FOLDER/$_INST_GRADIO_NAME:$_VERSION_GRADIO|g"
         # Apply the whole folder (recursively, if you want sub-dirs too)
         kubectl apply -f ./k8s/
 

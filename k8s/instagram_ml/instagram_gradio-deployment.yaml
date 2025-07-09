@@ -1,25 +1,25 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: instagram-fastapi
+  name: instagram-gradio
   namespace: instagram-ml
   labels:
-    app: instagram-fastapi
+    app: instagram-gradio
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: instagram-fastapi
+      app: instagram-gradio
   template:
     metadata:
       labels:
-        app: instagram-fastapi
+        app: instagram-gradio
     spec:
       containers:
-      - name: instagram-fastapi
-        image: __FASTAPI_IMAGE__
+      - name: instagram-gradio
+        image: __INST_GRADIO_IMAGE__
         ports:
-        - containerPort: 8080
+        - containerPort: 7860
         resources:
           requests:
             cpu: "300m"
@@ -27,6 +27,3 @@ spec:
           limits:
             cpu: "500m"
             memory: "512Mi"
-
-
-          
