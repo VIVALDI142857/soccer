@@ -114,7 +114,7 @@ steps:
           -e "s|__INST_STREAMLIT_IMAGE__|$_REGISTRY_IMAGE/$_PROJECT_ID/$_INST_PROJECT_FOLDER/$_INST_STREAMLIT_NAME:$_VERSION_STREAMLIT|g" \
           -e "s|__INST_GRADIO_IMAGE__|$_REGISTRY_IMAGE/$_PROJECT_ID/$_INST_PROJECT_FOLDER/$_INST_GRADIO_NAME:$_VERSION_GRADIO|g"
         # Apply the whole folder (recursively, if you want sub-dirs too)
-        kubectl apply -f ./k8s/
+        kubectl apply -R -f ./k8s/
 
 options:
   logging: CLOUD_LOGGING_ONLY
