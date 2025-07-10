@@ -1,3 +1,4 @@
+-- Active: 1752109240197@@34.45.58.65@5432@soccer
 WITH stats_match_home AS
 (
 SELECT *
@@ -69,7 +70,7 @@ FROM stats_match_away sma
 ),
 home_team AS
 (
-SELECT match_id, home_team_api_id, team_attributes_id AS home_attributes_id, team_fifa_api_id AS home_fifa_api_id, 
+SELECT match_id AS match_id_ht, home_team_api_id, team_attributes_id AS home_attributes_id, team_fifa_api_id AS home_fifa_api_id, 
 stats_check_date AS home_stats_check, "buildUpPlaySpeed" AS home_speed, "buildUpPlaySpeedClass" AS home_speed_class, 
 "buildUpPlayDribbling" AS home_dribbling, "buildUpPlayDribblingClass" AS home_dribbling_class, "buildUpPlayPassing" AS home_passing,
 "buildUpPlayPassingClass" AS home_passing_class, "buildUpPlayPositioningClass" AS home_positioning_class, 
@@ -88,7 +89,7 @@ match_prepped AS
 SELECT * 
 FROM away_team awt
     JOIN home_team ht
-        ON awt.match_id = ht.match_id
+        ON awt.match_id = ht.match_id_ht
 ),
 final_team_attributes AS
 (
@@ -207,7 +208,7 @@ FROM matches
 )
 SELECT * 
 FROM final_matches fm
-    JOIN final_team_attributes fta
-        ON fm.match_id = fta.match_id
-    JOIN final_player_attributes fpa
-        ON fm.match_id = fpa.match_id
+JOIN final_team_attributes fta
+    USING(match_id)
+JOIN final_player_attributes fpa
+    USING(match_id)
