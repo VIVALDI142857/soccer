@@ -24,7 +24,7 @@ lightgbm
 psycopg2-binary 
 google-cloud-storage 
 gcsfs
-sqlalchemy
+sqlalchemy>2.0
 clickhouse-connect
 dotenv
-xml
+protobuf>=5.0

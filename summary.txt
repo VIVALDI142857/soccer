@@ -23,3 +23,6 @@ Nginx - reveerse proxy, получение трафика на определе�
           -e "s|__FASTAPI_NAME__|$_FASTAPI_NAME|g" \
           -e "s|__STREAMLIT_NAME__|$_STREAMLIT_NAME|g" \ 
           -e "s|__GRADIO_NAME__|$_GRADIO_NAME|g"
+
+
+Indeed, Glass Door
