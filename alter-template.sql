@@ -1,6 +1,6 @@
--- Active: 1752109240197@@34.45.58.65@5432@models
+-- Active: 1752109240197@@34.45.58.65@5432@soccer
 
-CREATE TABLE final_matches AS (
+-- CREATE TABLE final_matches AS (
 WITH stats_match_home AS
 (
 SELECT *
@@ -198,7 +198,7 @@ GROUP BY match_id
 final_matches AS
 (
 SELECT 
-    "match_id", "stage", "match_api_id", "date", "home_team_api_id", "away_team_api_id", 
+    "match_id", "stage", "match_api_id", "date", "home_team_api_id", "away_team_api_id", "home_team_goal", "away_team_goal",
     "winner", "country_id", "league_id", "home_team_api_id", "away_team_api_id"
     "home_player_X1", "home_player_X2", "home_player_X3", "home_player_X4", "home_player_X5", "home_player_X6", "home_player_X7", "home_player_X8", "home_player_X9", "home_player_X10", "home_player_X11", 
     "away_player_X1", "away_player_X2", "away_player_X3", "away_player_X4", "away_player_X5", "away_player_X6", "away_player_X7", "away_player_X8", "away_player_X9", "away_player_X10", "away_player_X11", 
@@ -215,6 +215,8 @@ SELECT
 "date",
 fta.home_team_api_id,
 fm.away_team_api_id,
+home_team_goal,
+away_team_goal,
 "winner",
 "country_id",
 "league_id",
@@ -377,8 +379,7 @@ FROM final_matches fm
 JOIN final_team_attributes fta 
     USING(match_id)
 JOIN final_player_attributes fpa
-    USING(match_id)
-);
+    USING(match_id);
 
 
 
