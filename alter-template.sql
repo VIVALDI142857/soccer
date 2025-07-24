@@ -396,4 +396,5 @@ CREATE TABLE models(
     metric_value INT,
     registration_date DATE,
     link VARCHAR(40)
-)
+);
+
