@@ -33,118 +33,16 @@ from xgboost import XGBClassifier
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score
 import json
 from sqlalchemy import create_engine, text
-# from airflow import DAG
-# from airflow.operators.python import PythonOperator
+from airflow import DAG
+from airflow.operators.python import PythonOperator
 # from airflow.operators.trigger_dagrun import TriggerDagRunOperator
 from datetime import datetime
 from io import StringIO
 from google.cloud import storage
 import os
+from dotenv import load_dotenv
 
-# 1. Дублирующиеся импорты:
-#    - from sklearn.preprocessing import PowerTransformer — импортируется дважды.
-#    - from category_encoders import CatBoostEncoder — импортируется дважды.
-#    - from sklearn.metrics import accuracy_score, ... — импортируется дважды.
-#
-# 2. В SQL-запросе:
-#    - В SELECT final_matches AS ... отсутствует запятая между "away_team_api_id" и "home_player_X1".
-#
-# 3. В функции create_catboost_pipeline(trial) для регрессии:
-#    - Внутри objective_home и objective_away вызывается create_catboost_pipeline() без передачи trial, хотя функция требует trial.
-#
-# 4. В блоке с Optuna для регрессии:
-#    - study = optuna.create_study(direction='maximize') — для задачи регрессии (MSE) нужно direction='minimize'.
-#    - n_mse = mean_absolute_error(y_test_home, home_pred) — переменная названа n_mse, но считается MAE, а сравнивается с p_mse (MSE), что некорректно.
-#    - В if n_mse > p_mse * 1.05: — сравниваются разные метрики (MAE и MSE).
-#
-# 5. В Optuna study.optimize:
-#    - study.optimize(objective_home, n_trials=10) — вызывается дважды подряд для home, а потом best_away_pipeline берется из best_trial, который был получен на home.
-#
-# 6. В логировании моделей:
-#    - mlflow.sklearn.log_model(best_away_pipeline, artifact_path="catboost_home", ...) — для away модели путь должен быть "catboost_away".
-#    - mlflow.log_params({f'cb_home_{k}': v ...}) — для away модели ключи должны быть cb_away_...
-#
-# 7. В расчетах adjusted R2:
-#    - adj_r2 = 1 - (1 - r2) * (len(y_test_home) - 1) / (len(y_test_home) - X_test_home.shape[1] - 1)
-#      В away-блоке используется len(y_test_home) вместо len(y_test_away).
-#
-# 8. В функции rolling_stats:
-#    - result.columns = [f"{stat}_{col}" for col, stat in result.columns] — порядок col/stat перепутан, должно быть f"{stat}_{col}" for stat, col in result.columns.
-#
-# 9. В функции MedianFromPastImputer:
-#    - past_matches = X.loc[:idx, col] — это не "прошлые матчи", а все строки до текущей, включая текущую, что может быть некорректно.
-#
-# 10. В функции parse_xml:
-#     - str_list = str(list_parsed); str_list = ast.literal_eval(str_list) — бессмысленная операция, можно сразу использовать list_parsed.
-#
-# 11. В merged7['del_possession'].value_counts() — результат не используется.
-#
-# 12. В merged7['shotoff_shotoff'] = merged7['shotoff_shotoff'].apply(lambda x: 1 if x == '1' else 0) — если x не '1', то всегда 0, возможно, нужно обработать NaN.
-#
-# 13. В некоторых местах используются магические индексы для выбора колонок (например, df_m.iloc[:, 58:69]), что может привести к ошибкам при изменении структуры данных.
-#
-# 14. В функции create_catboost_pipeline для классификации:
-#     - model = CatBoostClassifier(cat_features=cat, **params) — если cat пустой, cat_features не нужен.
-#
-# 15. В функции WrapOneHot:
-#     - self.feature_names строится вручную, но порядок может не совпадать с OneHotEncoder.get_feature_names_out().
-#
-# 16. В функции DHAImputer:
-#     - X = X.set_index('match_date').sort_index().reset_index(drop=True) — теряется исходный индекс match_date.
-#
-# 17. В функции rolling_stats:
-#     - rolling_obj = group[cols].rolling(window, min_periods=1) — window='90D' работает только если индекс — datetime, но groupby не всегда это гарантирует.
-#
-# 18. В функции parse_xml:
-#     - Нет обработки ошибок при парсинге XML, возможен ValueError.
-#
-# 19. В Optuna для классификации:
-#     - study.optimize(score_objective, n_trials=5) — очень мало итераций для поиска гиперпараметров.
-#
-# 20. В логике retrain:
-#     - best_score_pipeline.fit(X_train_away, y_train_away) — pipeline обучается на других данных, но потом используется для классификации исхода матча.
-#
-# 21. В некоторых местах используются устаревшие параметры (например, sparse_output=False в OneHotEncoder, который появился только в новых версиях sklearn).
-#
-# 22. В некоторых местах не закрываются файлы после записи (лучше использовать with open ...).
-#
-# 23. В некоторых местах не обрабатываются возможные NaN при делении (например, rel_errors = abs_errors / y_test_home).
-#
-# 24. В некоторых местах используются одинаковые имена переменных для разных целей (например, best_trial).
-#
-# 25. В некоторых местах не хватает return None в функциях, если не выполняется основная логика.
-#
-# 26. В некоторых местах не хватает try/except для работы с внешними сервисами (mlflow, google.cloud.storage).
-#
-# 27. В некоторых местах не хватает проверки на существование колонок перед удалением (drop).
-#
-# 28. В некоторых местах используются устаревшие или неэффективные конструкции (например, str(ast.literal_eval(str(...)))).
-#
-# 29. В некоторых местах не хватает комментариев и документации к функциям.
-#
-# 30. В некоторых местах нарушена логика разделения train/test (например, X_train_away = train.drop(columns=['away_team_goal', 'home_team_goal', 'winner_binary']) — удаляется и home_team_goal, и away_team_goal).
-#
-# 31. В некоторых местах используются неявные side-effects (например, изменение df_m inplace).
-#
-# 32. В некоторых местах не хватает seed для воспроизводимости (например, в train_test_split, если бы он был).
-#
-# 33. В некоторых местах не хватает проверки на пустые DataFrame после фильтраций.
-#
-# 34. В некоторых местах не хватает обработки ошибок при чтении из базы данных.
-#
-# 35. В некоторых местах не хватает проверки на типы данных после преобразований.
-#
-# 36. В некоторых местах не хватает проверки на корректность входных данных в функции.
-#
-# 37. В некоторых местах не хватает логирования ошибок.
-#
-# 38. В некоторых местах не хватает проверки на корректность путей для сохранения моделей.
-#
-# 39. В некоторых местах не хватает проверки на корректность гиперпараметров.
-#
-# 40. В некоторых местах не хватает проверки на корректность размеров массивов при расчетах метрик.
-
-
+load_dotenv(override=True)
 
 def relearn():
     user = os.getenv("POSTGRES_USER")
@@ -355,7 +253,7 @@ def relearn():
     (
     SELECT 
         "match_id", "stage", "match_api_id", "date", "home_team_api_id", "away_team_api_id", "home_team_goal", "away_team_goal",
-        "winner", "country_id", "league_id", "home_team_api_id", "away_team_api_id",
+        "winner", "country_id", "league_id",
         "home_player_X1", "home_player_X2", "home_player_X3", "home_player_X4", "home_player_X5", "home_player_X6", "home_player_X7", "home_player_X8", "home_player_X9", "home_player_X10", "home_player_X11", 
         "away_player_X1", "away_player_X2", "away_player_X3", "away_player_X4", "away_player_X5", "away_player_X6", "away_player_X7", "away_player_X8", "away_player_X9", "away_player_X10", "away_player_X11", 
         "home_player_Y1", "home_player_Y2", "home_player_Y3", "home_player_Y4", "home_player_Y5", "home_player_Y6", "home_player_Y7", "home_player_Y8", "home_player_Y9", "home_player_Y10", "home_player_Y11", 
@@ -950,7 +848,7 @@ def relearn():
 
     fbeta_old = fbeta_score(y_pred=previous_pred, y_true=y_test, beta=0.5, average='macro')
 
-    if fbeta_new > fbeta_old + 0.2:
+    if fbeta_new > fbeta_old + 0.05:
         with mlflow.start_run():
             
             mlflow.log_params(best_trial.params)

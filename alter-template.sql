@@ -1,6 +1,6 @@
 -- Active: 1752109240197@@34.45.58.65@5432@soccer
 
--- CREATE TABLE final_matches AS (
+CREATE TABLE final_matches AS (
 WITH stats_match_home AS
 (
 SELECT *
@@ -383,18 +383,18 @@ JOIN final_player_attributes fpa
 
 
 
-
 SELECT * FROM final_matches;
 
 
 
-CREATE DATABASE models;
+-- CREATE DATABASE models;
 
-CREATE TABLE models(
-    project_name VARCHAR(40),
-    metric_name VARCHAR(40),
-    metric_value INT,
-    registration_date DATE,
-    link VARCHAR(40)
-);
+-- CREATE TABLE models(
+--     project_name VARCHAR(40),
+--     metric_name VARCHAR(40),
+--     metric_value INT,
+--     registration_date DATE,
+--     link VARCHAR(40)
+-- );
 
+-- SELECT * FROM matches;
